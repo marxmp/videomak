@@ -1,0 +1,5 @@
+# Não versionar as mídias de entrada/saída, só manter as pastas.
+entradas/*
+saidas/*
+!entradas/.gitkeep
+!saidas/.gitkeep
