@@ -32,6 +32,19 @@ FaceFusion. Sem login, sem banco de dados, sem pagamento — só um comando.
 > demora bem mais. Nas próximas vezes é bem mais rápido, porque os modelos
 > ficam guardados.
 
+## Testar rápido (modo de teste)
+
+Antes de rodar o vídeo inteiro (que em CPU pode levar horas), valide a qualidade
+processando só os **primeiros quadros**. Use `FRAMES=N`:
+
+```sh
+# processa só os primeiros 30 quadros (~1 segundo de vídeo)
+FRAMES=30 ./swap.sh video.mp4 rosto.jpg
+```
+
+Você olha o `saidas/resultado-<data>.mp4`, confere se o rosto ficou bom, e só
+então roda o vídeo completo (sem `FRAMES`).
+
 ## Deixar mais rápido
 
 O "enhancer" de rosto melhora o acabamento, mas **dobra o tempo**. Para acelerar
@@ -39,6 +52,12 @@ O "enhancer" de rosto melhora o acabamento, mas **dobra o tempo**. Para acelerar
 
 ```sh
 ENHANCER=off ./swap.sh video.mp4 rosto.jpg
+```
+
+Dá para combinar as duas coisas no teste:
+
+```sh
+FRAMES=30 ENHANCER=off ./swap.sh video.mp4 rosto.jpg
 ```
 
 ## Quanto tempo demora?

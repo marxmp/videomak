@@ -14,6 +14,12 @@
 # Para ficar mais RÁPIDO (metade do tempo, com acabamento um pouco mais bruto),
 # desligue o "enhancer" de rosto:
 #   ENHANCER=off ./swap.sh video.mp4 rosto.jpg
+#
+# MODO DE TESTE — processa só os primeiros N quadros (valida a qualidade em
+# segundos, sem esperar o vídeo inteiro). Ex.: só os primeiros 30 quadros:
+#   FRAMES=30 ./swap.sh video.mp4 rosto.jpg
+# Dá pra combinar:
+#   FRAMES=30 ENHANCER=off ./swap.sh video.mp4 rosto.jpg
 # ---------------------------------------------------------------------------
 set -e
 
@@ -53,6 +59,16 @@ else
   echo "[info] Enhancer de rosto LIGADO (melhor acabamento; use ENHANCER=off para acelerar)."
 fi
 
+# --- 3b. Modo de teste: limita a quantidade de quadros processados -----------
+# FaceFusion processa os quadros do início até --trim-frame-end. Se FRAMES
+# estiver definido, processamos só os primeiros N quadros (teste rápido).
+if [ -n "$FRAMES" ]; then
+  TRIM_ARGS="--trim-frame-start 0 --trim-frame-end $FRAMES"
+  echo "[info] MODO DE TESTE: processando só os primeiros $FRAMES quadros."
+else
+  TRIM_ARGS=""
+fi
+
 echo "[info] Vídeo:  entradas/$VIDEO"
 echo "[info] Rosto:  entradas/$ROSTO"
 echo "[info] Saída:  saidas/$OUT"
@@ -70,6 +86,7 @@ docker compose run --rm facefusion python facefusion.py headless-run \
   --face-mask-blur 0.2 \
   --execution-providers cpu \
   $ENHANCER_ARGS \
+  $TRIM_ARGS \
   --source-paths "/work/entradas/$ROSTO" \
   --target-path "/work/entradas/$VIDEO" \
   --output-path "/work/saidas/$OUT"
