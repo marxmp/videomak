@@ -1,0 +1,19 @@
+# Face swap em vídeo — versão mínima (Opção A).
+#
+# Usa a imagem OFICIAL do FaceFusion direto, sem servidor/HTTP, sem banco,
+# sem login e sem pagamento. O script `swap.sh` chama o `headless-run` do
+# FaceFusion neste contêiner passando o vídeo e a foto do rosto.
+services:
+  facefusion:
+    image: facefusion/facefusion:3.6.1-cpu
+    working_dir: /facefusion
+    volumes:
+      # Suas entradas (vídeo + foto do rosto) e o resultado.
+      - ./entradas:/work/entradas
+      - ./saidas:/work/saidas
+      # Guarda os modelos baixados (~alguns GB) entre execuções, para que só a
+      # PRIMEIRA vez seja lenta.
+      - facefusion_models:/facefusion/.assets
+
+volumes:
+  facefusion_models:
